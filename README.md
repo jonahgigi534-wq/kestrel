@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript, with no build step and no libraries.
 
 - The bird is drawn from 575 clips, one for each command in the app. They fly down and land on the tracks.
 - The bar at the bottom is a timeline of the page. Drag the playhead to scrub.
-- The comparison plays DaVinci Resolve's export and Kestrel's export of the same edit from one video file, so both sides always show the same frame. A small shader lays them over each other and subtracts one from the other.
+- The comparison plays DaVinci Resolve's export and Kestrel's export of the same edit from one video file, so both sides always show the same frame. A small shader lays one over the other.
 - If your system asks for reduced motion, every scene becomes a still section.
 
 To run it locally, serve the folder with any web server and open `index.html` through it.

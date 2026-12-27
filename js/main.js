@@ -2,6 +2,7 @@ import { $, $$, clamp, lerp, span, smooth, out } from './util.js';
 import { makeFlock } from './flock.js';
 import { makeVersus } from './versus.js';
 import { makeBar } from './timeline.js';
+import { makeWorker } from './claude.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement, motion = !calm.matches;
 root.classList.toggle('motion', motion);
@@ -9,11 +10,11 @@ calm.addEventListener('change', () => location.reload());
 
 /* ---------- content that belongs to the scenes ---------- */
 const STEPS = [
-  { name: 'Lay the shots out', cmds: 'edit.overwrite × 6' },
-  { name: 'Cut to the beat', cmds: 'edit.overwrite × 12, marker.add × 11' },
-  { name: 'Fix the flat colour', cmds: 'color.convert × 12, node.add × 12, color.set × 12, color.wheels' },
-  { name: 'Warm it up', cmds: 'color.wheels × 12' },
-  { name: 'Add the title', cmds: 'clip.addTitle' },
+  { name: 'Lay the shots out', doing: 'Laying the shots out', cmds: 'edit.overwrite × 6' },
+  { name: 'Cut to the beat', doing: 'Cutting to the beat', cmds: 'edit.overwrite × 12, marker.add × 11' },
+  { name: 'Fix the flat colour', doing: 'Fixing the flat colour', cmds: 'color.convert × 12, node.add × 12, color.set × 12, color.wheels' },
+  { name: 'Warm it up', doing: 'Warming up the shots', cmds: 'color.wheels × 12' },
+  { name: 'Add the title', doing: 'Adding the title', cmds: 'clip.addTitle' },
 ];
 // The camera over the app window: [picture, step, x, y, zoom, label of the picture]
 const SHOTS = [
@@ -55,13 +56,13 @@ const flockEnd = makeFlock($('#flock2'), {
 const glCanvas = $('#gl'), film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'none', src: 'media/compare.mp4' });
 const versus = makeVersus(glCanvas, film);
 
-let win = {}; const frame = $('.window'), cam = $('.cam'), sweep = $('.sweep'), cut = $('.cut'), cutLine = $('.cut-line'), dim = $('.dim');
+let win = {}, slot = null; const work = $('.work'), worker = motion ? makeWorker(work, STEPS) : null, frame = $('.window'), cam = $('.cam'), sweep = $('.sweep'), cut = $('.cut'), cutLine = $('.cut-line'), dim = $('.dim');
 function measure() {
   vh = $('.stage').clientHeight || innerHeight; vw = innerWidth;
   for (const [id, s] of Object.entries(sections)) places.set(id, { top: s.offsetTop, h: s.offsetHeight });
   frame.style.transform = 'none'; win = { ...boxIn(frame, $('#edit .stage')), cw: cam.clientWidth, ch: cam.clientHeight };
   if (motion) { win.sw = $('#edit .stage').clientWidth; win.sh = vh; const w = vw <= 820 ? Math.min(win.sw * 1.9, win.sh * 16 / 9) : Math.max(win.sw, win.sh * 16 / 9); win.vw = w; win.vh = w * 9 / 16; cut.style.width = w + 'px'; cut.style.height = win.vh + 'px'; }
-  for (const r of rows) r.w = 0; flock.layout(); flockEnd.layout(); bar.layout();
+  slot = motion ? boxIn($('.human .shot'), $('#versus .stage')) : null; for (const r of rows) r.w = 0; flock.layout(); flockEnd.layout(); bar.layout();
 }
 
 /* ---------- small helpers for the scenes ---------- */
@@ -86,7 +87,8 @@ function opening(p, now) {
 }
 
 const T0 = .1, T1 = .8, SLOT = (T1 - T0) / (SHOTS.length - 1), stepEls = $$('.steps li');
-function request(p) {
+const WORK = [[0, .95], [1, 1.95], [2, 4.9], [5, 5.9], [6, 7.2]]; // when Claude works on each step, counted in pictures
+function request(p, now) {
   const n = Math.round(span(p, .005, .085) * LETTERS.length); if (typed.n !== n) { typed.n = n; typeEls.forEach((el, i) => { el.style.opacity = i < n ? 1 : 0; }); }
   const f = clamp((p - T0) / SLOT, 0, SHOTS.length - 1), i = Math.min(Math.floor(f), SHOTS.length - 2), t = f - i, wipe = smooth(span(t, .3, .62)), move = smooth(span(t, .12, .8));
   show(i);
@@ -95,7 +97,9 @@ function request(p) {
   cam.style.transform = `translate(${tx}px,${ty}px) scale(${z})`;
   const left = clamp(-tx / (win.cw * z)), right = clamp((win.w - tx) / (win.cw * z)), at = lerp(left, right, wipe); // the new state follows a playhead across the visible part
   pics[i + 1].style.clipPath = `inset(0 ${(1 - at) * 100}% 0 0)`; sweep.style.transform = `translateX(${wipe * win.w}px)`; sweep.style.opacity = wipe > 0 && wipe < 1 ? 1 : 0;
-  const step = SHOTS[wipe > .5 ? i + 1 : i][1]; stepEls.forEach((el, k) => el.classList.toggle('on', p > .09 && k <= step && (vw > 820 || k === step)));
+  const done = f >= WORK.at(-1)[1], step = WORK.findLastIndex(w => f >= w[0]), [a0, b0] = WORK[step], open = smooth(span(p, .083, .1));
+  fade(work, open); work.style.transform = `translateY(${(1 - open) * -26}px)`; if (open) worker(step, span(f, a0, b0), now, done);
+  stepEls.forEach((el, k) => { el.classList.toggle('on', p > .09 && k <= step); el.classList.toggle('ok', p > .09 && (done || k < step)); });
   // the finished cut leaves the viewer and fills the screen
   const g = smooth(span(p, .82, .93)), on = p > .805; if (on !== cut.on) { cut.on = on; cut.style.opacity = on ? 1 : 0; }
   if (on) { const s0 = VIEWER.w * win.cw * z / win.vw, x0 = win.x + tx + VIEWER.x * win.cw * z, y0 = win.y + ty + VIEWER.y * win.ch * z; const s = lerp(s0, 1, g); cut.style.transform = `translate(${lerp(x0, (win.sw - win.vw) / 2, g)}px,${lerp(y0, (win.sh - win.vh) / 2, g)}px) scale(${s})`; }
@@ -114,25 +118,32 @@ function pages(p) {
   });
 }
 
-const says = $$('.vs-copy > *'), tagL = $('.tag-l'), tagR = $('.tag-r'), hint = $('.hint'), verdict = $('.verdict'), seamEl = $('.seam'), times = $('.times'), sync = $('.sync');
+const says = $$('.vs-copy > *'), tagL = $('.tag-l'), tagR = $('.tag-r'), hint = $('.hint'), race = $('.race'), seamEl = $('.seam'), claudeCut = $('.claude .shot'), clocks = $$('.clock'), tracks = $$('.track i'), lanes = $$('.lane'), sync = $('.sync');
 // The real cut positions, found in both renders. Both strips are driven by the one playing video.
 const FRAMES = 285, CUTS = [0, 6, 11, 60, 64, 153, 175, 199, 219, 242, FRAMES], rows = $$('.sync span').map(s => {
   const clips = CUTS.slice(0, -1).map((a, i) => { const c = document.createElement('i'); c.style.left = a / FRAMES * 100 + '%'; c.style.width = `calc(${(CUTS[i + 1] - a) / FRAMES * 100}% - 2px)`; return c; }), head = document.createElement('u');
   s.append(...clips, head); return { s, clips, head, w: 0 };
 });
 function comparison(p, now) {
-  if (!versus) { says.forEach((el, i) => fade(el, i ? 0 : 1)); fade(verdict, 1); return; }
+  if (!versus) { says.forEach((el, i) => fade(el, i === 3 ? 1 : 0)); fade(race, 1); return; }
   if (!motion) { p = .15; now = 0; } // without motion: both renders, side by side, on one frame
-  const s = versus.draw(p, now);
-  const at = [[-.1, -.05, .17, .2], [.2, .23, .33, .36], [.36, .39, .55, .58], [.59, .62, .72, .74], [.75, .79, 2, 3]]; says.forEach((el, i) => { const v = window01(p, ...at[i]); fade(el, v); el.style.transform = `translateY(${(1 - v) * (p > (at[i][2] + at[i][1]) / 2 ? -22 : 22)}px)`; });
+  const s = versus.draw(p, now, slot);
+  const at = [[-.1, -.05, .17, .2], [.2, .23, .33, .36], [.36, .39, .55, .58], [.63, .67, 2, 3]]; says.forEach((el, i) => { const v = window01(p, ...at[i]); fade(el, v); el.style.transform = `translateY(${(1 - v) * (p > (at[i][2] + at[i][1]) / 2 ? -22 : 22)}px)`; });
   const tags = Math.max(window01(p, .08, .12, .2, .24), window01(p, .47, .5, .57, .6)); fade(tagL, tags); fade(tagR, tags);
   if (tags > 0) { const top = y => y - s.h / 2 + 14; if (s.meet < .5) { tagL.style.transform = `translate(${s.L.x - s.w / 2 + 14}px,${top(s.L.y)}px)`; tagR.style.transform = `translate(${s.R.x - s.w / 2 + 14}px,${top(s.R.y)}px)`; } else if (vw <= 820) { tagL.style.transform = `translate(${s.x0 + 10}px,${top(s.cy)}px)`; tagR.style.transform = `translate(${s.x0 + s.whole - 10}px,${top(s.cy)}px) translateX(-100%)`; } else { tagL.style.transform = `translate(${s.seamX - 12}px,${top(s.cy)}px) translateX(-100%)`; tagR.style.transform = `translate(${s.seamX + 12}px,${top(s.cy)}px)`; } }
-  const lineOn = Math.max(window01(p, .33, .37, .57, .6), window01(p, .6, .61, .715, .72)); fade(seamEl, lineOn);
+  const lineOn = window01(p, .33, .37, .61, .63); fade(seamEl, lineOn);
   if (lineOn) { seamEl.style.height = s.h + 'px'; seamEl.style.transform = `translate(${s.seamX - 1}px,${s.cy - s.h / 2}px)`; }
   const strip = window01(p, .06, .12, .2, .26); fade(sync, strip);
   if (strip) { const f = film.currentTime * 24, k = CUTS.findLastIndex(c => c <= f + .5); for (const r of rows) { r.w ||= r.s.clientWidth; r.head.style.transform = `translateX(${f / FRAMES * r.w}px)`; if (r.k !== k) { r.clips[r.k]?.classList.remove('on'); r.clips[k]?.classList.add('on'); r.k = k; } } }
-  const g = String(Math.max(1, Math.round(s.gain))); if (times.textContent !== g) times.textContent = g;
-  fade(hint, window01(p, .37, .41, .54, .58)); fade(verdict, motion ? smooth(span(p, .88, .93)) : 1);
+  fade(hint, window01(p, .37, .41, .54, .58)); if (motion) racing(p);
+}
+// Both clocks run at the same speed. Claude's stops at its real time, the other keeps going.
+const HUMAN = 600, CLAUDE = 26, clockText = m => m < 60 ? `${Math.floor(m)} min` : `${Math.floor(m / 60)} h ${String(Math.floor(m % 60)).padStart(2, '0')} min`;
+function racing(p) {
+  const show = smooth(span(p, .655, .7)); fade(race, show); if (!show) return;
+  const t = HUMAN * Math.pow(span(p, .7, .92), 2.3), ends = [HUMAN, CLAUDE], final = ['10+ hours', 'Under 30 min'];
+  lanes[1].style.transform = `translateX(${(1 - out(span(p, .655, .71))) * vw * .3}px)`;
+  ends.forEach((end, i) => { const over = t >= end, text = over ? final[i] : clockText(t); if (clocks[i].textContent !== text) clocks[i].textContent = text; lanes[i].classList.toggle('over', over); tracks[i].style.transform = `scaleX(${Math.min(t, end) / HUMAN})`; });
 }
 
 const door = $('.door'), filmBox = $('.film-box'), demo = $('#demo'), sound = $('.sound');
@@ -163,10 +174,10 @@ function tick(ms) {
   const goal = scrollY; y = Math.abs(goal - y) < .4 || !motion ? goal : y + (goal - y) * (1 - Math.exp(-dt * 11)); bar.draw(goal); // scenes trail the scroll a touch, which rounds off wheel steps
   const on = id => near(id, y);
   if (motion) {
-    if (on('open')) opening(progress('open', y), now); if (on('edit')) { preload(); request(progress('edit', y)); } if (on('pages')) pages(progress('pages', y)); if (on('film')) launch(progress('film', y)); if (on('end')) { const e = smooth(span(progress('end', y), .42, .72)); fade(door, e); door.style.transform = `translateY(${(1 - e) * 60}px)`; } if (on('end')) flockEnd.draw(1 - smooth(span(progress('end', y), 0, .85)), now, { white: true });
+    if (on('open')) opening(progress('open', y), now); if (on('edit')) { preload(); request(progress('edit', y), now); } if (on('pages')) pages(progress('pages', y)); if (on('film')) launch(progress('film', y)); if (on('end')) { const e = smooth(span(progress('end', y), .42, .72)); fade(door, e); door.style.transform = `translateY(${(1 - e) * 60}px)`; } if (on('end')) flockEnd.draw(1 - smooth(span(progress('end', y), 0, .85)), now, { white: true });
     play(cut, on('edit') && progress('edit', y) > .7);
   } else if (dirty-- > 0) { flock.draw(0, 0, { still: true }); flockEnd.draw(0, 0, { still: true, white: true }); }
-  if (on('versus')) { if (motion) play(film, true); comparison(progress('versus', y), now); } else play(film, false);
+  if (on('versus')) { if (motion) { play(film, true); play(claudeCut, progress('versus', y) > .6); } comparison(progress('versus', y), now); } else { play(film, false); play(claudeCut, false); }
   if (!motion) return; play(demo, on('film')); if (!on('film') && !demo.muted) sound.click();
 }
 document.fonts.ready.then(() => { measure(); dirty = 60; }); measure(); addEventListener('load', measure);
