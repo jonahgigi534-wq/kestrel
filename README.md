@@ -4,7 +4,7 @@ The website for Kestrel, a video editor and colour grading app for Windows that 
 
 **[See it live](https://jonahgigi534-wq.github.io/kestrel/)**
 
-This repository holds the website only. The app isn't out yet. Watch this repository to hear when it is.
+This repository holds the website only. The app is coming to the Microsoft Store. Watch this repository to hear when it is out.
 
 ## How the page works
 
@@ -20,3 +20,5 @@ To run it locally, serve the folder with any web server and open `index.html` th
 ## Notes
 
 Kestrel is an independent program. It is not made or endorsed by Blackmagic Design. DaVinci Resolve is a trademark of Blackmagic Design. Claude is a product of Anthropic. The Archivo typeface is under the SIL Open Font License.
+
+When the Store page is live, put its link in `STORE_URL` at the top of `js/get.js` and raise the `?v=` number after `js/get.js` in the three HTML files. Every download button follows.

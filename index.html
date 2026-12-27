@@ -14,12 +14,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/get.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#edit">Skip to the demo</a>
+
+<header class="top">
+  <a class="top-logo" href="#open"><svg viewBox="36 54 188 156" aria-hidden="true"><path d="M40 92C86 84 118 100 138 134C150 104 178 74 220 58C214 86 200 106 182 120C190 122 197 121 205 118C194 142 172 154 150 156L128 206L118 158C84 154 54 132 40 92Z"/></svg><span>Kestrel</span></a>
+  <nav aria-label="Main">
+    <a class="top-link" href="connect.html">Connect to Claude</a>
+    <div class="get">
+      <button class="btn" type="button" aria-expanded="false" aria-controls="get-menu">Download</button>
+      <ul id="get-menu">
+        <li class="win"><span><b>Windows</b><small>Coming to the Microsoft Store</small></span></li>
+        <li class="off"><span><b>Mac</b><small>Coming later</small></span></li>
+      </ul>
+    </div>
+  </nav>
+</header>
 
 <main>
 <section id="open" data-clip="Kestrel" data-color="coral">
@@ -120,8 +135,8 @@
     <canvas id="flock2" aria-hidden="true"></canvas>
     <div class="door">
       <h2>What would you ask it for?</h2>
-      <p>Kestrel isn’t out yet. Watch the project on GitHub to hear when it is.</p>
-      <a class="btn" href="https://github.com/jonahgigi534-wq/kestrel">Follow on GitHub</a>
+      <p class="soon">Kestrel is coming to the Microsoft Store. Follow the project on GitHub to hear when it’s out.</p>
+      <div class="actions"><a class="btn door-get" href="https://github.com/jonahgigi534-wq/kestrel">Follow on GitHub</a><a class="link" href="connect.html">See how Claude connects</a></div>
     </div>
   </div>
 </section>
@@ -129,7 +144,7 @@
 
 <footer>
   <p>The comparison uses one 24 fps timeline exported from DaVinci Resolve 20.2.2 and from Kestrel 1.0, which opened the Resolve project. The two times are for two different edits: the 10+ hours is the editor’s own figure for that whole timeline, and Claude’s 12-shot cut took 26 minutes, from choosing the clips to the finished export. The app pictures are real captures of Kestrel, making the edit shown.</p>
-  <p>Kestrel is an independent program. It is not made or endorsed by Blackmagic Design and contains none of its code. DaVinci Resolve is a trademark of Blackmagic Design. Claude is a product of Anthropic. Resolve details checked December 2026.</p>
+  <p>Kestrel is an independent program. It is not made or endorsed by Blackmagic Design and contains none of its code. DaVinci Resolve is a trademark of Blackmagic Design. Claude is a product of Anthropic. Resolve details checked December 2026. <a href="privacy.html">Privacy</a></p>
 </footer>
 
 <nav id="bar" aria-label="Page timeline">
