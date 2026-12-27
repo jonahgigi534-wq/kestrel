@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kestrel: edit video by asking</title>
+<meta name="description" content="Kestrel is a video editor and colour grading app for Windows. Every one of its 575 commands can be run by you, or by Claude.">
+<meta name="theme-color" content="#fdfcfb">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kestrel: edit video by asking">
+<meta property="og:description" content="A full video editor for Windows. All 575 commands can be run by you, or by Claude.">
+<meta property="og:url" content="https://jonahgigi534-wq.github.io/kestrel/">
+<meta property="og:image" content="https://jonahgigi534-wq.github.io/kestrel/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#edit">Skip to the demo</a>
+
+<main>
+<section id="open" data-clip="Kestrel" data-color="coral">
+  <div class="stage">
+    <canvas id="flock" aria-hidden="true"></canvas>
+    <div class="hero">
+      <h1><span class="trim">Edit video</span> <span class="trim">by asking.</span></h1>
+      <p>Kestrel is a full video editor and colour grading app for Windows. You can run every command in it yourself, or have Claude do it.</p>
+      <div class="actions"><a class="btn" href="#edit">See an edit happen</a><a class="link" href="#film">Watch the film</a></div>
+    </div>
+    <div class="commands" id="commands">
+      <div class="cmd-head">
+        <h2>The bird was made of commands. All 575 of them.</h2>
+        <p>Claude can use every one. Pick a request to see which it would reach for.</p>
+      </div>
+      <div class="asks" role="group" aria-label="Example requests"></div>
+      <p class="used" aria-live="polite"></p>
+    </div>
+    <div class="tip" aria-hidden="true"><b></b><span></span></div>
+  </div>
+</section>
+
+<section id="edit" data-clip="One request" data-color="blue">
+  <div class="stage">
+    <div class="talk">
+      <h2 class="sr">One request, start to finish</h2>
+      <div class="bubble"><span class="typed">Cut these eight shots to the music. Fix the flat colour, warm up the night shots and add a title.</span></div>
+      <ol class="steps"></ol>
+    </div>
+    <div class="window">
+      <div class="cam"><img class="a" src="shots/00-empty.webp" width="1920" height="975" alt="Kestrel's Edit page with eight clips in the Media Pool and an empty timeline"></div>
+      <i class="sweep"></i>
+    </div>
+    <i class="dim"></i>
+    <video class="cut" muted loop playsinline preload="none" poster="media/cut.webp" aria-label="The finished New York cut"><source src="media/cut.mp4" type="video/mp4"></video>
+    <p class="cut-line"><span>Twelve shots, cut on the beat.</span></p>
+  </div>
+</section>
+
+<section id="pages" data-clip="Seven pages" data-color="amber">
+  <div class="stage">
+    <h2>Seven pages.<br>One project.</h2>
+    <div class="reel"></div>
+  </div>
+</section>
+
+<section id="versus" data-clip="vs Resolve" data-color="ink">
+  <div class="stage">
+    <canvas id="gl" role="img" aria-label="The same New York edit rendered by DaVinci Resolve and by Kestrel, compared side by side"></canvas>
+    <div class="vs-copy">
+      <h2 class="on">Same edit. Two apps.</h2>
+      <p class="h">Now lay one over the other.</p>
+      <p class="h">Which half is Resolve?</p>
+      <p class="h">Subtract Kestrel from Resolve.</p>
+      <p class="h">What’s left, <span class="times">16</span> times brighter.</p>
+    </div>
+    <i class="seam"></i><div class="sync" aria-hidden="true"><div><b>Resolve</b><span></span></div><div><b>Kestrel</b><span></span></div></div>
+    <span class="tag tag-l">DaVinci Resolve</span><span class="tag tag-r">Kestrel</span>
+    <p class="hint">Drag the line</p>
+    <div class="verdict"><p><b>1.7 out of 255.</b> That is the average difference per colour value over these 285 frames. Every cut lands on the same frame.</p></div>
+  </div>
+</section>
+
+<section id="differ" class="flow">
+  <h2>Where they part ways</h2>
+  <p class="lede">Kestrel works the way DaVinci Resolve does, on purpose. Resolve is the bigger app, with decades behind it. These are the differences that matter.</p>
+  <div class="duel" role="table" aria-label="DaVinci Resolve and Kestrel compared">
+    <div class="row head" role="row"><span role="columnheader">DaVinci Resolve</span><span role="columnheader"><span class="sr">Topic</span></span><span role="columnheader">Kestrel</span></div>
+    <div class="row win" role="row"><p role="cell">In the paid Studio version ($295), from 21.1</p><h3 role="rowheader">Working with Claude</h3><p role="cell">Built in from the start, with all 575 commands</p></div>
+    <div class="row win" role="row"><p role="cell">Its own, plus XML, AAF and EDL timelines</p><h3 role="rowheader">Opening projects</h3><p role="cell">Its own, plus whole Resolve projects (.drp, .drt)</p></div>
+    <div class="row win" role="row"><p role="cell">Fusion, scripts and plug-ins</p><h3 role="rowheader">When a tool doesn’t exist</h3><p role="cell">Claude writes it: a live shader, or a clip drawn with code</p></div>
+    <div class="row lose" role="row"><p role="cell">Blackmagic RAW, RED and ARRI</p><h3 role="rowheader">Camera RAW</h3><p role="cell">Not yet</p></div>
+    <div class="row lose" role="row"><p role="cell">Voice isolation, face refinement, a mask that recognises people</p><h3 role="rowheader">Neural tools</h3><p role="cell">None. Its mask follows the strokes you paint</p></div>
+    <div class="row lose" role="row"><p role="cell">Mac, Windows and Linux</p><h3 role="rowheader">Runs on</h3><p role="cell">Windows</p></div>
+  </div>
+</section>
+
+<section id="film" data-clip="The film" data-color="teal">
+  <div class="stage">
+    <div class="film-copy">
+      <h2>Then we asked for a launch film.</h2>
+      <p>Claude drew every frame with code, inside Kestrel, and cut it to music built from real recordings. The notes came by chat.</p>
+      <button class="btn sound" type="button" aria-pressed="false">Play with sound</button>
+    </div>
+    <div class="film-box"><video id="demo" muted loop playsinline preload="none" poster="media/film.webp" aria-label="The Kestrel launch film"><source src="media/film.mp4" type="video/mp4"></video></div>
+  </div>
+</section>
+
+<section id="end" data-clip="End" data-color="coral">
+  <div class="stage">
+    <canvas id="flock2" aria-hidden="true"></canvas>
+    <div class="door">
+      <h2>What would you ask it for?</h2>
+      <p>Kestrel isn’t out yet. Watch the project on GitHub to hear when it is.</p>
+      <a class="btn" href="https://github.com/jonahgigi534-wq/kestrel">Follow on GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>The comparison uses one 24 fps timeline exported from DaVinci Resolve 20.2.2 and from Kestrel 1.0, measured at 960 by 540. The app pictures are real captures of Kestrel, making the edit shown.</p>
+  <p>Kestrel is an independent program. It is not made or endorsed by Blackmagic Design and contains none of its code. DaVinci Resolve is a trademark of Blackmagic Design. Claude is a product of Anthropic. Resolve details checked December 2026.</p>
+</footer>
+
+<nav id="bar" aria-label="Page timeline">
+  <a class="bar-logo" href="#open" aria-label="Kestrel, back to the start"><svg viewBox="36 54 188 156" aria-hidden="true"><path d="M40 92C86 84 118 100 138 134C150 104 178 74 220 58C214 86 200 106 182 120C190 122 197 121 205 118C194 142 172 154 150 156L128 206L118 158C84 154 54 132 40 92Z"/></svg></a>
+  <output class="tc" aria-hidden="true">00:00:00:00</output>
+  <div class="lanes"><div class="v1"></div><canvas class="a1" aria-hidden="true"></canvas><i class="playhead" aria-hidden="true"></i></div>
+</nav>
+</body>
+</html>
