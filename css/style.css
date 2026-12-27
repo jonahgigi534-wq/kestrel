@@ -28,7 +28,7 @@ section { position: relative; }
 #flock, #flock2 { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero { position: absolute; left: var(--pad); bottom: clamp(28px, 7vh, 84px); max-width: min(680px, 88vw); will-change: transform, opacity; }
 h1 { font-size: clamp(3rem, 1rem + 7.2vw, 7.6rem); font-stretch: 122%; }
-h1 .trim { display: block; white-space: nowrap; }
+h1 .trim { display: block; width: max-content; white-space: nowrap; }
 .hero p { margin: 1.3em 0 1.5em; max-width: 44ch; font-size: 1.1em; color: var(--soft); }
 .actions { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
 .commands { position: absolute; inset: 0; padding: clamp(20px, 5vh, 56px) var(--pad); display: flex; flex-direction: column; }

@@ -45,11 +45,11 @@ const boxIn = (el, parent) => { const a = el.getBoundingClientRect(), b = parent
 
 const bar = makeBar();
 const flock = makeFlock($('#flock'), {
-  home: (W, H) => W <= 820 ? { x: W * .54, y: H * .27, scale: W / 215 } : { x: W * .71, y: H * .43, scale: Math.min(W / 335, H / 180) },
+  home: (W, H) => W <= 820 ? { x: W * .54, y: H * .27, scale: W / 215 } : { x: W * .71, y: H * .47, scale: Math.min(W / 335, H / 222) },
   area: (W, H) => { const s = $('#open .stage'), a = boxIn($('.cmd-head'), s), b = boxIn($('.asks'), s); return { x: a.x, y: a.y + a.h + 26, w: a.w, h: Math.max(140, b.y - a.y - a.h - 48) }; },
 });
 const flockEnd = makeFlock($('#flock2'), {
-  home: (W, H) => W <= 820 ? { x: W * .52, y: H * .27, scale: W / 225 } : { x: W * .7, y: H * .46, scale: Math.min(W / 335, H / 200) },
+  home: (W, H) => W <= 820 ? { x: W * .52, y: H * .27, scale: W / 225 } : { x: W * .7, y: H * .47, scale: Math.min(W / 335, H / 222) },
   area: (W, H) => ({ x: W * .05, y: H * .06, w: W * .9, h: H * .8 }),
 });
 const glCanvas = $('#gl'), film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'none', src: 'media/compare.mp4' });
@@ -136,7 +136,7 @@ function comparison(p, now) {
 }
 
 const door = $('.door'), filmBox = $('.film-box'), demo = $('#demo'), sound = $('.sound');
-function launch(p) { const e = out(span(p, 0, .5), 3); filmBox.style.transform = `perspective(1400px) translateY(${(1 - e) * vh * .3}px) scale(${lerp(.62, 1, e)}) rotateY(${(1 - e) * -28}deg) rotateZ(${(1 - e) * 7}deg)`; }
+function launch(p) { const e = out(span(p, 0, .24), 3); filmBox.style.transform = `perspective(1400px) translateY(${(1 - e) * vh * .3}px) scale(${lerp(.62, 1, e)}) rotateY(${(1 - e) * -28}deg) rotateZ(${(1 - e) * 7}deg)`; }
 
 /* ---------- pointer and buttons ---------- */
 for (const [text, names] of ASKS) {

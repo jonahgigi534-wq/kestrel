@@ -32,7 +32,7 @@ export function makeFlock(canvas, { home, area }) {
   function layout() {
     fit(canvas, SHARP); drawn = ''; const W = canvas.clientWidth, H = canvas.clientHeight, box = area(W, H);
     c.font = '650 12px Archivo, sans-serif';
-    for (let h = 40; h > 6; h -= .5) { // the largest clips that still fit the box
+    for (let h = 90; h > 6; h -= .5) { // the largest clips that still fit the box
       const w = h * .66, gap = Math.max(1.5, h * .1), row = h + Math.max(6, h * .34); let x = 0, y = 0, cat = ''; labels = []; spots.clear();
       for (const t of LAND) {
         if (t.cat !== cat) { const lw = c.measureText(t.cat).width + 8; if (cat) x += w * .6; if (x + lw + w * 2 > box.w) { x = 0; y += row; } labels.push({ text: t.cat, x: box.x + x, y: box.y + y + h / 2, hue: t.hue }); x += lw; cat = t.cat; }
@@ -73,9 +73,10 @@ export function makeFlock(canvas, { home, area }) {
         }
         const on = picked?.has(t.name) ? 1 : 0; t.lit += (on - t.lit) * .16; t.seen += ((picked && !on ? .16 : 1) - t.seen) * .16;
         const m = t.id * 2, vx = x - was[m], vy = y - was[m + 1], v = Math.hypot(vx, vy); peak = Math.max(peak, v); was[m] = x; was[m + 1] = y;
-        const k0 = canvas.ratio; c.setTransform(k0, 0, 0, k0, x * k0, (y - t.lit * 7) * k0); c.globalAlpha = lerp(1, t.seen, q);
+        const lit = t.lit * clamp(q * 4 - 3), k0 = canvas.ratio; // only a landed clip can stand out
+         c.setTransform(k0, 0, 0, k0, x * k0, (y - lit * 7) * k0); c.globalAlpha = lerp(1, t.seen, q);
         if (v > 6 && v < 400) { c.rotate(Math.atan2(vy, vx)); w += Math.min(v * .8, 70); hh = Math.max(3, hh * (1 - Math.min(v / 90, .55))); } else c.rotate(a); // speed smears the clip, like a shutter
-        c.scale(1 + t.lit * .35, 1 + t.lit * .35); c.fillStyle = color; if (q < .97 && !t.lit) c.fillRect(-w / 2, -hh / 2, w, hh); else { c.beginPath(); c.roundRect(-w / 2, -hh / 2, w, hh, Math.min(w, hh) * .22); c.fill(); }
+        c.scale(1 + lit * .35, 1 + lit * .35); c.fillStyle = color; if (q < .97) c.fillRect(-w / 2, -hh / 2, w, hh); else { c.beginPath(); c.roundRect(-w / 2, -hh / 2, w, hh, Math.min(w, hh) * .22); c.fill(); }
         if (q > .9 && tile[1] > 15) { c.globalAlpha *= (q - .9) * 2.6; c.fillStyle = '#fff'; c.fillRect(-w / 2 + 3, hh / 2 - hh * .26, w - 6, 1.5); }
       }
       c.setTransform(canvas.ratio, 0, 0, canvas.ratio, 0, 0); c.globalAlpha = 1;
