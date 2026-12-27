@@ -24,7 +24,7 @@ const SHOTS = [
 const VIEWER = { x: 959 / 1920, y: 145 / 975, w: 502 / 1920 }; // the picture inside 08-done
 const PAGES = [
   ['p-media', 'Media', 'Bring in footage, sort it into bins, tag it.'], ['p-cut', 'Cut', 'Rough out an edit fast, with the whole film in view.'], ['02-beat', 'Edit', 'Trim, retime, title and keyframe on as many tracks as you like.'],
-  ['p-fusion', 'Fusion', 'Build effects from nodes, masks and trackers.'], ['06-look', 'Color', 'Wheels, curves, windows, scopes and a node graph.'], ['p-fairlight', 'Fairlight', 'Mix, EQ and level the sound.'], ['p-deliver', 'Deliver', 'Queue renders for every place the film goes.'],
+  ['p-compose', 'Compose', 'Build effects from nodes, masks and trackers.'], ['06-look', 'Color', 'Wheels, curves, windows, scopes and a node graph.'], ['p-audio', 'Audio', 'Mix, EQ and level the sound.'], ['p-deliver', 'Deliver', 'Queue renders for every place the film goes.'],
 ];
 const ASKS = [
   ['Cut this to the music', ['media.import', 'edit.overwrite', 'edit.splitAtPlayhead', 'edit.rippleDelete', 'marker.add', 'trim.roll', 'timeline.create']],
@@ -33,7 +33,7 @@ const ASKS = [
   ['Slow down the jump', ['clip.speedRamp', 'clip.setSpeedCurve', 'clip.addSpeedPoint', 'clip.freezeSegment']],
 ];
 $('.steps').append(...STEPS.map(s => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; $('b', li).textContent = s.name; $('span', li).textContent = s.cmds; return li; }));
-$('.reel').append(...PAGES.map(([img, name, text]) => { const f = document.createElement('figure'); f.className = 'page'; f.innerHTML = `<img src="shots/${img}.webp" width="1920" height="975" loading="lazy" alt="The ${name} page in Kestrel"><figcaption><b>${name}</b><span>${text}</span></figcaption>`; return f; }));
+$('.reel').append(...PAGES.map(([img, name, text]) => { const f = document.createElement('figure'); f.className = 'page'; f.innerHTML = `<img src="shots/${img}.webp?v=2" width="1920" height="975" loading="lazy" alt="The ${name} page in Kestrel"><figcaption><b>${name}</b><span>${text}</span></figcaption>`; return f; }));
 const typed = $('.typed'), LETTERS = [...typed.textContent];
 if (motion) { typed.parentElement.setAttribute('aria-label', typed.textContent); typed.setAttribute('aria-hidden', 'true'); typed.innerHTML = LETTERS.map(l => `<i>${l}</i>`).join(''); }
 const typeEls = $$('.typed i');
@@ -69,7 +69,7 @@ function measure() {
 const pics = [$('.cam .a')]; let shown = 0;
 function preload() { // every step stays loaded and decoded, so a wipe never waits for a picture
   if (pics.length > 1) return;
-  for (const [n] of SHOTS.slice(1)) { const i = Object.assign(new Image(), { src: `shots/${n}.webp`, width: 1920, height: 975, alt: '' }); i.decode().catch(() => 0); pics.push(i); cam.append(i); }
+  for (const [n] of SHOTS.slice(1)) { const i = Object.assign(new Image(), { src: `shots/${n}.webp?v=2`, width: 1920, height: 975, alt: '' }); i.decode().catch(() => 0); pics.push(i); cam.append(i); }
   pics[1].className = 'b';
 }
 function show(i) { if (i === shown) return; for (const k of [shown, shown + 1]) { pics[k].className = ''; pics[k].style.clipPath = ''; } pics[i].className = 'a'; pics[i + 1].className = 'b'; shown = i; }

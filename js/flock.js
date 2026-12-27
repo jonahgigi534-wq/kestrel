@@ -5,7 +5,7 @@ import { clamp, lerp, smooth, out, mix, fit } from './util.js';
 const HUES = { coral: [240, 89, 63], blue: [61, 127, 208], amber: [240, 124, 12], teal: [13, 143, 134], pink: [216, 31, 99], green: [53, 153, 90], ink: [96, 82, 86] };
 const GROUP = {
   Interface: 'ink', Edit: 'coral', Clip: 'coral', Trim: 'coral', Speed: 'coral', Transition: 'coral', Timeline: 'coral', Color: 'amber', Nodes: 'amber', Gallery: 'amber', Versions: 'amber', Groups: 'amber', Tracker: 'amber', 'Magic Mask': 'amber',
-  Audio: 'teal', 'Sound Library': 'teal', Fusion: 'pink', Code: 'pink', Media: 'blue', Project: 'blue', Import: 'blue', Query: 'blue', File: 'blue', Playback: 'green', Playhead: 'green', Mark: 'green', Marker: 'green', Deliver: 'green', Export: 'green', Subtitle: 'teal',
+  Audio: 'teal', 'Sound Library': 'teal', Compose: 'pink', Code: 'pink', Media: 'blue', Project: 'blue', Import: 'blue', Query: 'blue', File: 'blue', Playback: 'green', Playhead: 'green', Mark: 'green', Marker: 'green', Deliver: 'green', Export: 'green', Subtitle: 'teal',
 };
 const COUNTS = new Map(); for (const c of COMMANDS) COUNTS.set(c[2], (COUNTS.get(c[2]) ?? 0) + 1);
 const SORTED = COMMANDS.map(([name, title, cat, text]) => ({ name, title, cat, text, hue: HUES[GROUP[cat]] ?? HUES.ink })).sort((a, b) => COUNTS.get(b.cat) - COUNTS.get(a.cat) || a.cat.localeCompare(b.cat));
